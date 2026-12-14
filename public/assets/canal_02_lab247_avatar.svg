@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#13151D" />
+      <stop offset="100%" stop-color="#0A0B0F" />
+    </linearGradient>
+    <linearGradient id="spikeGlow" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#00E676" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#00E676" stop-opacity="1" />
+    </linearGradient>
+    <filter id="neonGreen" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Fundo Oficial UI #0E0F14 -->
+  <rect width="512" height="512" rx="96" fill="url(#bgGrad)" />
+  <rect x="14" y="14" width="484" height="484" rx="84" fill="none" stroke="#1F2433" stroke-width="3" />
+
+  <!-- Grade pontilhada sutil do DBot Canvas -->
+  <g fill="#252A3A">
+    <circle cx="88" cy="108" r="2.5" />
+    <circle cx="148" cy="108" r="2.5" />
+    <circle cx="208" cy="108" r="2.5" />
+    <circle cx="268" cy="108" r="2.5" />
+    <circle cx="328" cy="108" r="2.5" />
+    <circle cx="388" cy="108" r="2.5" />
+    <circle cx="88" cy="168" r="2.5" />
+    <circle cx="388" cy="168" r="2.5" />
+    <circle cx="88" cy="228" r="2.5" />
+    <circle cx="428" cy="228" r="2.5" />
+    <circle cx="88" cy="288" r="2.5" />
+    <circle cx="428" cy="288" r="2.5" />
+    <circle cx="88" cy="348" r="2.5" />
+    <circle cx="428" cy="348" r="2.5" />
+  </g>
+
+  <!-- Blocos de Encaixe No-Code (DBot Puzzle Blocks Flat) -->
+  <!-- Bloco Topo (Teal Deriv Bot) -->
+  <path
+    d="M 86 144 C 86 134 94 126 104 126 L 146 126 C 154 112 178 112 186 126 L 304 126 C 314 126 322 134 322 144 L 322 192 L 194 192 C 186 206 162 206 154 192 L 86 192 Z"
+    fill="#147A75"
+    stroke="#25B3AB"
+    stroke-width="3"
+  />
+  <rect x="112" y="150" width="96" height="16" rx="6" fill="#0B3D3B" />
+
+  <!-- Bloco Intermediário Lógica/Stake (Azul-Ardósia Escuro) -->
+  <path
+    d="M 86 196 L 154 196 C 162 210 186 210 194 196 L 348 196 C 358 196 366 204 366 214 L 366 266 L 194 266 C 186 280 162 280 154 266 L 86 266 Z"
+    fill="#1B3B5A"
+    stroke="#366B9E"
+    stroke-width="3"
+  />
+  <rect x="114" y="222" width="128" height="18" rx="6" fill="#0F2336" />
+  <rect x="256" y="222" width="76" height="18" rx="6" fill="#B8862D" />
+
+  <!-- Bloco Trava de Risco / Stop Loss (Âmbar/Vermelho Trava #FF5252) -->
+  <path
+    d="M 86 270 L 154 270 C 162 284 186 284 194 270 L 336 270 C 346 270 354 278 354 288 L 354 338 C 354 348 346 356 336 356 L 104 356 C 94 356 86 348 86 338 Z"
+    fill="#2B1820"
+    stroke="#FF5252"
+    stroke-width="3"
+  />
+  <rect x="114" y="302" width="108" height="18" rx="6" fill="#FF5252" fill-opacity="0.28" />
+  <circle cx="256" cy="311" r="16" fill="#FFD600" fill-opacity="0.35" />
+  <circle cx="256" cy="311" r="6" fill="#FFD600" />
+
+  <!-- Pulso Vertical de Spike (Boom / Crash #00E676) cruzando à direita -->
+  <path
+    d="M 278 326 L 316 326 L 332 342 L 354 294 L 374 316 L 398 106 L 416 262 L 444 246"
+    fill="none"
+    stroke="#00E676"
+    stroke-width="11"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#neonGreen)"
+  />
+  <!-- Vela de Spike Vertical -->
+  <line x1="398" y1="78" x2="398" y2="278" stroke="url(#spikeGlow)" stroke-width="4" />
+  <circle cx="398" cy="106" r="10" fill="#00E676" stroke="#0E0F14" stroke-width="4" />
+
+  <!-- Assinatura Universal 24/7 (Funciona em PT-BR, ES-LATAM e EN) -->
+  <rect x="132" y="388" width="248" height="68" rx="18" fill="#151822" stroke="#00E676" stroke-width="2.5" stroke-opacity="0.65" />
+  <circle cx="172" cy="422" r="7" fill="#00E676" />
+  <text
+    x="268"
+    y="435"
+    text-anchor="middle"
+    fill="#F8FAFC"
+    font-family="JetBrains Mono, monospace"
+    font-weight="800"
+    font-size="38"
+    letter-spacing="3"
+  >24/7</text>
+</svg>

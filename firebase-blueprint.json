@@ -1,0 +1,729 @@
+{
+  "entities": {
+    "WorkspaceMeta": {
+      "title": "WorkspaceMeta",
+      "description": "Metadados globais do projeto Deriv Dark Studio e código fonte LangGraph do usuário.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID do proprietário autenticado."
+        },
+        "projectName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Nome do projeto."
+        },
+        "affiliateGoal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Meta estratégica de afiliação LTV na Deriv."
+        },
+        "pythonGraphCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 25000,
+          "description": "Código Python oficial do StateGraph LangGraph."
+        },
+        "isSeeded": {
+          "type": "boolean",
+          "description": "Indica se os dados base do projeto já foram sincronizados."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de criação no servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp da última atualização no servidor."
+        }
+      },
+      "required": [
+        "ownerId",
+        "projectName",
+        "affiliateGoal",
+        "pythonGraphCode",
+        "isSeeded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SkillRecord": {
+      "title": "SkillRecord",
+      "description": "Especificação operacional SKILL.md de viralização, Experts IA e funil API Deriv.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "filePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "coreTriggers": {
+          "type": "array",
+          "description": "Lista limitada (máx. 8) de gatilhos virais."
+        },
+        "validationChecklist": {
+          "type": "array",
+          "description": "Lista limitada (máx. 8) de critérios de auditoria."
+        },
+        "markdownContent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "slug",
+        "filePath",
+        "title",
+        "category",
+        "summary",
+        "coreTriggers",
+        "validationChecklist",
+        "markdownContent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AgentRecord": {
+      "title": "AgentRecord",
+      "description": "Definição de Agente Especialista, Orquestrador Mestre ou Expert em LangGraph.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "roleTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "nodeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["orchestrator", "langgraph_expert", "specialist", "critic"],
+          "maxLength": 40
+        },
+        "attachedSkillIds": {
+          "type": "array"
+        },
+        "readsFromState": {
+          "type": "array"
+        },
+        "writesToState": {
+          "type": "array"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "operationalRules": {
+          "type": "array"
+        },
+        "systemPrompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "roleTitle",
+        "nodeId",
+        "category",
+        "attachedSkillIds",
+        "readsFromState",
+        "writesToState",
+        "summary",
+        "operationalRules",
+        "systemPrompt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GraphNodeRecord": {
+      "title": "GraphNodeRecord",
+      "description": "Nó da topologia StateGraph do LangGraph com mutação de estado e regra de transição.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nodeKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "sublabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["entry", "orchestrator", "router", "worker", "critic", "end"],
+          "maxLength": 30
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "agentRef": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "stateMutation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "routingLogic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "nodeKey",
+        "label",
+        "sublabel",
+        "kind",
+        "x",
+        "y",
+        "agentRef",
+        "stateMutation",
+        "routingLogic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChannelRecord": {
+      "title": "ChannelRecord",
+      "description": "Blueprint completo de Canal Dark de Trading (Com Expert IA ou 100% Faceless) integrado ao funil API Deriv.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "numberLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["expert_ia", "faceless_dark"],
+          "maxLength": 30
+        },
+        "modeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "subNiche": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "platforms": {
+          "type": "array"
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "imageAlt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "viralThesis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "whyItScalesLtv": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "targetAudience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "personaHeadline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "visualPrompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2500
+        },
+        "voiceAndCadence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "editingRhythm": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "leadMagnetName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "derivMarketFocus": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "apiMechanism": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "stepByStepConversion": {
+          "type": "array"
+        },
+        "viralTriggersApplied": {
+          "type": "array"
+        },
+        "hookRate3s": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "avgWatchDuration": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "postingCadence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "numberLabel",
+        "name",
+        "handle",
+        "mode",
+        "modeLabel",
+        "subNiche",
+        "platforms",
+        "imageUrl",
+        "imageAlt",
+        "viralThesis",
+        "whyItScalesLtv",
+        "targetAudience",
+        "personaHeadline",
+        "visualPrompt",
+        "voiceAndCadence",
+        "editingRhythm",
+        "leadMagnetName",
+        "derivMarketFocus",
+        "apiMechanism",
+        "stepByStepConversion",
+        "viralTriggersApplied",
+        "hookRate3s",
+        "avgWatchDuration",
+        "postingCadence",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScriptRecord": {
+      "title": "ScriptRecord",
+      "description": "Roteiro viral segundo a segundo vinculado a um Canal Dark específico.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "duration": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "triggerUsed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "hook0to3s": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "retentionLoop12s": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "bodyDevelopment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "payoffAndApiBridge": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "visualDirection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "channelId",
+        "title",
+        "platform",
+        "duration",
+        "triggerUsed",
+        "hook0to3s",
+        "retentionLoop12s",
+        "bodyDevelopment",
+        "payoffAndApiBridge",
+        "visualDirection",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AvatarRecord": {
+      "title": "AvatarRecord",
+      "description": "Bíblia Forense de Personagem & Operação de IA (Avatar Sintético) vinculada a um Canal Dark, com fotos oficiais 9:16, âncoras biométricas, voz ElevenLabs e prompts mestres.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "avatarNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "channelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "stageName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "age": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "archetype": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "aesthetic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "frontalKeyframeUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "candidLifestyleUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "markdownAssetUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "biometricAnchors": {
+          "type": "array",
+          "description": "Lista limitada (máx. 10) de assinaturas biométricas fixas."
+        },
+        "scenicProps": {
+          "type": "array",
+          "description": "Lista limitada (máx. 10) de elementos cenográficos forenses."
+        },
+        "voiceModel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "voiceWpm": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "voiceStability": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "voiceSimilarity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "voiceStyle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "voicePostProcessing": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "promptLipSync9x16": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "promptYoutube16x9": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "promptMotionI2V": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "antiFakeChecklist": {
+          "type": "array",
+          "description": "Lista limitada (máx. 10) de testes anti-fake obrigatórios."
+        },
+        "bibleMarkdown": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "avatarNumber",
+        "channelId",
+        "fullName",
+        "stageName",
+        "handle",
+        "age",
+        "archetype",
+        "aesthetic",
+        "frontalKeyframeUrl",
+        "candidLifestyleUrl",
+        "markdownAssetUrl",
+        "biometricAnchors",
+        "scenicProps",
+        "voiceModel",
+        "voiceWpm",
+        "voiceStability",
+        "voiceSimilarity",
+        "voiceStyle",
+        "voicePostProcessing",
+        "promptLipSync9x16",
+        "promptYoutube16x9",
+        "promptMotionI2V",
+        "antiFakeChecklist",
+        "bibleMarkdown",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/workspaces/{workspaceId}": {
+      "schema": "WorkspaceMeta",
+      "description": "Metadados do projeto e código LangGraph do usuário (workspaceId == uid)."
+    },
+    "/skills/{skillId}": {
+      "schema": "SkillRecord",
+      "description": "Biblioteca persistente de Skills (SKILL.md) do projeto."
+    },
+    "/agents/{agentId}": {
+      "schema": "AgentRecord",
+      "description": "Esquadrão persistente de Agentes, Orquestrador e Expert LangGraph."
+    },
+    "/graph_nodes/{nodeDocId}": {
+      "schema": "GraphNodeRecord",
+      "description": "Nós e regras de transição da topologia StateGraph."
+    },
+    "/channels/{channelId}": {
+      "schema": "ChannelRecord",
+      "description": "Canais Dark de Trading (Com Expert IA ou Faceless) e seus funis API Deriv."
+    },
+    "/scripts/{scriptId}": {
+      "schema": "ScriptRecord",
+      "description": "Roteiros virais individuais vinculados relacionalmente a cada canal."
+    },
+    "/avatars/{avatarId}": {
+      "schema": "AvatarRecord",
+      "description": "Cofre Forense de Avatares Sintéticos (Bíblia .md, fotos 9:16, voz ElevenLabs e prompts mestres) vinculados a cada canal."
+    }
+  }
+}

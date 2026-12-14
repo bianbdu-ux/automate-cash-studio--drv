@@ -1,0 +1,446 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 1. Hardened Global Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isBoundedStringArray(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 500));
+    }
+
+    // 2. Validation Blueprints (Synchronized verbatim with firebase-blueprint.json)
+    function isValidWorkspaceMeta(data) {
+      return data.keys().hasAll([
+          'ownerId', 'projectName', 'affiliateGoal', 'pythonGraphCode', 'isSeeded', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'projectName', 'affiliateGoal', 'pythonGraphCode', 'isSeeded', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedStr(data.projectName, 1, 140)
+        && isBoundedStr(data.affiliateGoal, 1, 600)
+        && isBoundedStr(data.pythonGraphCode, 1, 25000)
+        && data.isSeeded is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSkillRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'slug', 'filePath', 'title', 'category', 'summary',
+          'coreTriggers', 'validationChecklist', 'markdownContent', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'slug', 'filePath', 'title', 'category', 'summary',
+          'coreTriggers', 'validationChecklist', 'markdownContent', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedStr(data.slug, 1, 100) && data.slug.matches('^[a-zA-Z0-9_\\-]+$')
+        && isBoundedStr(data.filePath, 1, 180)
+        && isBoundedStr(data.title, 1, 160)
+        && isBoundedStr(data.category, 1, 120)
+        && isBoundedStr(data.summary, 1, 1000)
+        && isBoundedStringArray(data.coreTriggers, 8)
+        && isBoundedStringArray(data.validationChecklist, 8)
+        && isBoundedStr(data.markdownContent, 1, 20000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAgentRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'roleTitle', 'nodeId', 'category', 'attachedSkillIds',
+          'readsFromState', 'writesToState', 'summary', 'operationalRules', 'systemPrompt',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'roleTitle', 'nodeId', 'category', 'attachedSkillIds',
+          'readsFromState', 'writesToState', 'summary', 'operationalRules', 'systemPrompt',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedStr(data.name, 1, 140)
+        && isBoundedStr(data.roleTitle, 1, 200)
+        && isBoundedStr(data.nodeId, 1, 100) && data.nodeId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isBoundedStr(data.category, 1, 40)
+        && (data.category == 'orchestrator' || data.category == 'langgraph_expert' || data.category == 'specialist' || data.category == 'critic')
+        && isBoundedStringArray(data.attachedSkillIds, 8)
+        && isBoundedStringArray(data.readsFromState, 10)
+        && isBoundedStringArray(data.writesToState, 10)
+        && isBoundedStr(data.summary, 1, 1200)
+        && isBoundedStringArray(data.operationalRules, 8)
+        && isBoundedStr(data.systemPrompt, 1, 8000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGraphNodeRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'nodeKey', 'label', 'sublabel', 'kind', 'x', 'y',
+          'agentRef', 'stateMutation', 'routingLogic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'nodeKey', 'label', 'sublabel', 'kind', 'x', 'y',
+          'agentRef', 'stateMutation', 'routingLogic', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedStr(data.nodeKey, 1, 100) && data.nodeKey.matches('^[a-zA-Z0-9_\\-]+$')
+        && isBoundedStr(data.label, 1, 100)
+        && isBoundedStr(data.sublabel, 1, 120)
+        && isBoundedStr(data.kind, 1, 30)
+        && (data.kind == 'entry' || data.kind == 'orchestrator' || data.kind == 'router' || data.kind == 'worker' || data.kind == 'critic' || data.kind == 'end')
+        && (data.x is int || data.x is float)
+        && (data.y is int || data.y is float)
+        && isBoundedStr(data.agentRef, 0, 128)
+        && isBoundedStr(data.stateMutation, 1, 600)
+        && isBoundedStr(data.routingLogic, 1, 600)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChannelRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'numberLabel', 'name', 'handle', 'mode', 'modeLabel', 'subNiche',
+          'platforms', 'imageUrl', 'imageAlt', 'viralThesis', 'whyItScalesLtv', 'targetAudience',
+          'personaHeadline', 'visualPrompt', 'voiceAndCadence', 'editingRhythm',
+          'leadMagnetName', 'derivMarketFocus', 'apiMechanism', 'stepByStepConversion',
+          'viralTriggersApplied', 'hookRate3s', 'avgWatchDuration', 'postingCadence',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'numberLabel', 'name', 'handle', 'mode', 'modeLabel', 'subNiche',
+          'platforms', 'imageUrl', 'imageAlt', 'viralThesis', 'whyItScalesLtv', 'targetAudience',
+          'personaHeadline', 'visualPrompt', 'voiceAndCadence', 'editingRhythm',
+          'leadMagnetName', 'derivMarketFocus', 'apiMechanism', 'stepByStepConversion',
+          'viralTriggersApplied', 'hookRate3s', 'avgWatchDuration', 'postingCadence',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedStr(data.numberLabel, 1, 16)
+        && isBoundedStr(data.name, 1, 140)
+        && isBoundedStr(data.handle, 1, 80)
+        && isBoundedStr(data.mode, 1, 30)
+        && (data.mode == 'expert_ia' || data.mode == 'faceless_dark')
+        && isBoundedStr(data.modeLabel, 1, 80)
+        && isBoundedStr(data.subNiche, 1, 240)
+        && isBoundedStringArray(data.platforms, 6)
+        && isBoundedStr(data.imageUrl, 1, 400)
+        && isBoundedStr(data.imageAlt, 1, 400)
+        && isBoundedStr(data.viralThesis, 1, 1200)
+        && isBoundedStr(data.whyItScalesLtv, 1, 1200)
+        && isBoundedStr(data.targetAudience, 1, 800)
+        && isBoundedStr(data.personaHeadline, 1, 300)
+        && isBoundedStr(data.visualPrompt, 1, 2500)
+        && isBoundedStr(data.voiceAndCadence, 1, 800)
+        && isBoundedStr(data.editingRhythm, 1, 1000)
+        && isBoundedStr(data.leadMagnetName, 1, 240)
+        && isBoundedStr(data.derivMarketFocus, 1, 240)
+        && isBoundedStr(data.apiMechanism, 1, 1200)
+        && isBoundedStringArray(data.stepByStepConversion, 6)
+        && isBoundedStringArray(data.viralTriggersApplied, 8)
+        && isBoundedStr(data.hookRate3s, 1, 60)
+        && isBoundedStr(data.avgWatchDuration, 1, 80)
+        && isBoundedStr(data.postingCadence, 1, 140)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidScriptRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'channelId', 'title', 'platform', 'duration', 'triggerUsed',
+          'hook0to3s', 'retentionLoop12s', 'bodyDevelopment', 'payoffAndApiBridge',
+          'visualDirection', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'channelId', 'title', 'platform', 'duration', 'triggerUsed',
+          'hook0to3s', 'retentionLoop12s', 'bodyDevelopment', 'payoffAndApiBridge',
+          'visualDirection', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidId(data.channelId)
+        && isBoundedStr(data.title, 1, 180)
+        && isBoundedStr(data.platform, 1, 100)
+        && isBoundedStr(data.duration, 1, 60)
+        && isBoundedStr(data.triggerUsed, 1, 140)
+        && isBoundedStr(data.hook0to3s, 1, 500)
+        && isBoundedStr(data.retentionLoop12s, 1, 600)
+        && isBoundedStr(data.bodyDevelopment, 1, 2000)
+        && isBoundedStr(data.payoffAndApiBridge, 1, 600)
+        && isBoundedStr(data.visualDirection, 1, 1200)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAvatarRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'avatarNumber', 'channelId', 'fullName', 'stageName', 'handle',
+          'age', 'archetype', 'aesthetic', 'frontalKeyframeUrl', 'candidLifestyleUrl',
+          'markdownAssetUrl', 'biometricAnchors', 'scenicProps', 'voiceModel', 'voiceWpm',
+          'voiceStability', 'voiceSimilarity', 'voiceStyle', 'voicePostProcessing',
+          'promptLipSync9x16', 'promptYoutube16x9', 'promptMotionI2V', 'antiFakeChecklist',
+          'bibleMarkdown', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'avatarNumber', 'channelId', 'fullName', 'stageName', 'handle',
+          'age', 'archetype', 'aesthetic', 'frontalKeyframeUrl', 'candidLifestyleUrl',
+          'markdownAssetUrl', 'biometricAnchors', 'scenicProps', 'voiceModel', 'voiceWpm',
+          'voiceStability', 'voiceSimilarity', 'voiceStyle', 'voicePostProcessing',
+          'promptLipSync9x16', 'promptYoutube16x9', 'promptMotionI2V', 'antiFakeChecklist',
+          'bibleMarkdown', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedStr(data.avatarNumber, 1, 16)
+        && isValidId(data.channelId)
+        && isBoundedStr(data.fullName, 1, 140)
+        && isBoundedStr(data.stageName, 1, 160)
+        && isBoundedStr(data.handle, 1, 80)
+        && isBoundedStr(data.age, 1, 40)
+        && isBoundedStr(data.archetype, 1, 200)
+        && isBoundedStr(data.aesthetic, 1, 240)
+        && isBoundedStr(data.frontalKeyframeUrl, 1, 400)
+        && isBoundedStr(data.candidLifestyleUrl, 1, 400)
+        && isBoundedStr(data.markdownAssetUrl, 1, 400)
+        && isBoundedStringArray(data.biometricAnchors, 10)
+        && isBoundedStringArray(data.scenicProps, 10)
+        && isBoundedStr(data.voiceModel, 1, 120)
+        && isBoundedStr(data.voiceWpm, 1, 140)
+        && isBoundedStr(data.voiceStability, 1, 60)
+        && isBoundedStr(data.voiceSimilarity, 1, 60)
+        && isBoundedStr(data.voiceStyle, 1, 80)
+        && isBoundedStr(data.voicePostProcessing, 1, 240)
+        && isBoundedStr(data.promptLipSync9x16, 1, 3000)
+        && isBoundedStr(data.promptYoutube16x9, 1, 3000)
+        && isBoundedStr(data.promptMotionI2V, 1, 2000)
+        && isBoundedStringArray(data.antiFakeChecklist, 10)
+        && isBoundedStr(data.bibleMarkdown, 1, 40000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 3. Collection Rules
+
+    // A. Workspaces (workspaceId strictly equals owner UID)
+    match /workspaces/{workspaceId} {
+      allow get: if isVerifiedUser() && isValidId(workspaceId) && workspaceId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(workspaceId)
+        && workspaceId == request.auth.uid
+        && isValidWorkspaceMeta(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidWorkspaceMeta(incoming())
+        && isValidId(workspaceId)
+        && workspaceId == request.auth.uid
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['projectName', 'affiliateGoal', 'pythonGraphCode', 'isSeeded', 'updatedAt'])
+        );
+      allow delete: if isVerifiedUser() && isValidId(workspaceId) && workspaceId == request.auth.uid && existing().ownerId == request.auth.uid;
+    }
+
+    // B. Skills Library
+    match /skills/{skillId} {
+      allow get: if isVerifiedUser() && isValidId(skillId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(skillId)
+        && isValidSkillRecord(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidSkillRecord(incoming())
+        && isValidId(skillId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'slug', 'filePath', 'title', 'category', 'summary', 'coreTriggers',
+            'validationChecklist', 'markdownContent', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(skillId) && existing().ownerId == request.auth.uid;
+    }
+
+    // C. Agents Squad
+    match /agents/{agentId} {
+      allow get: if isVerifiedUser() && isValidId(agentId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(agentId)
+        && isValidAgentRecord(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidAgentRecord(incoming())
+        && isValidId(agentId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'roleTitle', 'nodeId', 'category', 'attachedSkillIds',
+            'readsFromState', 'writesToState', 'summary', 'operationalRules',
+            'systemPrompt', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(agentId) && existing().ownerId == request.auth.uid;
+    }
+
+    // D. LangGraph Nodes
+    match /graph_nodes/{nodeDocId} {
+      allow get: if isVerifiedUser() && isValidId(nodeDocId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(nodeDocId)
+        && isValidGraphNodeRecord(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidGraphNodeRecord(incoming())
+        && isValidId(nodeDocId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'nodeKey', 'label', 'sublabel', 'kind', 'x', 'y',
+            'agentRef', 'stateMutation', 'routingLogic', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(nodeDocId) && existing().ownerId == request.auth.uid;
+    }
+
+    // E. Dark Channels
+    match /channels/{channelId} {
+      allow get: if isVerifiedUser() && isValidId(channelId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(channelId)
+        && isValidChannelRecord(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidChannelRecord(incoming())
+        && isValidId(channelId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'numberLabel', 'name', 'handle', 'mode', 'modeLabel', 'subNiche',
+            'platforms', 'imageUrl', 'imageAlt', 'viralThesis', 'whyItScalesLtv',
+            'targetAudience', 'personaHeadline', 'visualPrompt', 'voiceAndCadence',
+            'editingRhythm', 'leadMagnetName', 'derivMarketFocus', 'apiMechanism',
+            'stepByStepConversion', 'viralTriggersApplied', 'hookRate3s',
+            'avgWatchDuration', 'postingCadence', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(channelId) && existing().ownerId == request.auth.uid;
+    }
+
+    // F. Viral Scripts (Relational Parent Consistency Check against /channels/{channelId})
+    match /scripts/{scriptId} {
+      allow get: if isVerifiedUser() && isValidId(scriptId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(scriptId)
+        && isValidScriptRecord(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/channels/$(incoming().channelId))
+        && get(/databases/$(database)/documents/channels/$(incoming().channelId)).data.ownerId == request.auth.uid;
+      allow update: if isVerifiedUser()
+        && isValidScriptRecord(incoming())
+        && isValidId(scriptId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().channelId == existing().channelId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'platform', 'duration', 'triggerUsed', 'hook0to3s',
+            'retentionLoop12s', 'bodyDevelopment', 'payoffAndApiBridge',
+            'visualDirection', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(scriptId) && existing().ownerId == request.auth.uid;
+    }
+
+    // G. Forensic Avatar Vault (Relational Parent Consistency Check against /channels/{channelId})
+    match /avatars/{avatarId} {
+      allow get: if isVerifiedUser() && isValidId(avatarId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(avatarId)
+        && isValidAvatarRecord(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/channels/$(incoming().channelId))
+        && get(/databases/$(database)/documents/channels/$(incoming().channelId)).data.ownerId == request.auth.uid;
+      allow update: if isVerifiedUser()
+        && isValidAvatarRecord(incoming())
+        && isValidId(avatarId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().channelId == existing().channelId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'avatarNumber', 'fullName', 'stageName', 'handle', 'age', 'archetype',
+            'aesthetic', 'frontalKeyframeUrl', 'candidLifestyleUrl', 'markdownAssetUrl',
+            'biometricAnchors', 'scenicProps', 'voiceModel', 'voiceWpm', 'voiceStability',
+            'voiceSimilarity', 'voiceStyle', 'voicePostProcessing', 'promptLipSync9x16',
+            'promptYoutube16x9', 'promptMotionI2V', 'antiFakeChecklist', 'bibleMarkdown',
+            'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(avatarId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

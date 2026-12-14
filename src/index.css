@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-body: "Public Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: #03070d;
+    color: #e6f4f8;
+    letter-spacing: 0.005em;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Animações do Grafo Neural Agêntico */
+@keyframes agenticSignalFlow {
+  from {
+    stroke-dashoffset: 64;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes neuralCoreRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes neuralCoreRotateReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes neuralSparkWave {
+  0% {
+    r: 56;
+    opacity: 0.9;
+    stroke-width: 2.5;
+  }
+  100% {
+    r: 540;
+    opacity: 0;
+    stroke-width: 0.4;
+  }
+}
+
+.agentic-signal-flow {
+  animation: agenticSignalFlow 1.8s linear infinite;
+}
+
+.neural-ring-spin {
+  animation: neuralCoreRotate 48s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.neural-ring-spin-reverse {
+  animation: neuralCoreRotateReverse 36s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.neural-spark-wave {
+  animation: neuralSparkWave 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Scrollbar discreta estilo HUD neural */
+.neural-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.neural-scroll::-webkit-scrollbar-track {
+  background: rgba(6, 16, 25, 0.4);
+}
+.neural-scroll::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.25);
+  border-radius: 9999px;
+}
+.neural-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.45);
+}
+
+/* Range slider minimalista estilo Matriz Neural */
+input[type="range"].neural-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  background: rgba(56, 189, 248, 0.22);
+  border-radius: 9999px;
+  outline: none;
+}
+
+input[type="range"].neural-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: #67e8f9;
+  border: 1.5px solid #03070d;
+  box-shadow: 0 0 8px rgba(103, 232, 249, 0.75);
+  cursor: pointer;
+}
+
+input[type="range"].neural-slider::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: #67e8f9;
+  border: 1.5px solid #03070d;
+  box-shadow: 0 0 8px rgba(103, 232, 249, 0.75);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agentic-signal-flow,
+  .neural-ring-spin,
+  .neural-ring-spin-reverse,
+  .neural-spark-wave {
+    animation: none;
+  }
+}

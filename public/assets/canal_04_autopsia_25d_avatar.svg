@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgRadial" cx="52%" cy="48%" r="65%">
+      <stop offset="0%" stop-color="#161D2B" />
+      <stop offset="65%" stop-color="#0B0E14" />
+      <stop offset="100%" stop-color="#06080C" />
+    </radialGradient>
+    <linearGradient id="targetZone" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.03" />
+    </linearGradient>
+    <filter id="tactileShadow" x="-25%" y="-25%" width="160%" height="160%">
+      <feDropShadow dx="6" dy="12" stdDeviation="7" flood-color="#000000" flood-opacity="0.65" />
+    </filter>
+    <filter id="amberGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Fundo Carbono Escuro #0B0E14 -->
+  <rect width="512" height="512" fill="url(#bgRadial)" />
+
+  <!-- Grade Isométrica 2.5D Inclinada (Rotate -14deg / Skew) -->
+  <g transform="translate(256, 260) rotate(-11) skewX(-14) scale(1.08, 0.94) translate(-256, -260)">
+    <!-- Linhas Horizontais da Grade #1F2937 -->
+    <g stroke="#1F2937" stroke-width="2" opacity="0.85">
+      <line x1="-60" y1="40" x2="580" y2="40" />
+      <line x1="-60" y1="104" x2="580" y2="104" />
+      <line x1="-60" y1="168" x2="580" y2="168" />
+      <line x1="-60" y1="232" x2="580" y2="232" />
+      <line x1="-60" y1="296" x2="580" y2="296" />
+      <line x1="-60" y1="360" x2="580" y2="360" />
+      <line x1="-60" y1="424" x2="580" y2="424" />
+      <line x1="-60" y1="488" x2="580" y2="488" />
+    </g>
+    <!-- Linhas Verticais da Grade #1F2937 -->
+    <g stroke="#1F2937" stroke-width="2" opacity="0.85">
+      <line x1="20" y1="-40" x2="20" y2="560" />
+      <line x1="84" y1="-40" x2="84" y2="560" />
+      <line x1="148" y1="-40" x2="148" y2="560" />
+      <line x1="212" y1="-40" x2="212" y2="560" />
+      <line x1="276" y1="-40" x2="276" y2="560" />
+      <line x1="340" y1="-40" x2="340" y2="560" />
+      <line x1="404" y1="-40" x2="404" y2="560" />
+      <line x1="468" y1="-40" x2="468" y2="560" />
+    </g>
+
+    <!-- Zona Operacional Verde Translúcida (TARGET ZONE) -->
+    <rect x="40" y="96" width="430" height="156" fill="url(#targetZone)" />
+    <line x1="40" y1="96" x2="470" y2="96" stroke="#FBBF24" stroke-width="3.5" stroke-dasharray="9 7" />
+
+    <!-- Linha de Proteção Vermelha STOP-LOSS / API LOCK -->
+    <rect x="40" y="372" width="430" height="52" fill="#EF4444" fill-opacity="0.16" />
+    <line x1="40" y1="372" x2="470" y2="372" stroke="#EF4444" stroke-width="4" />
+
+    <!-- Candle Vermelho Anterior (Reteste) -->
+    <g filter="url(#tactileShadow)">
+      <line x1="132" y1="278" x2="132" y2="386" stroke="#EF4444" stroke-width="4" stroke-linecap="round" />
+      <rect x="116" y="302" width="32" height="58" rx="4" fill="#EF4444" />
+    </g>
+
+    <!-- Duas Velas Verdes Cirúrgicas (#10B981) com Relevo Tátil -->
+    <g filter="url(#tactileShadow)">
+      <!-- Vela Verde 1 -->
+      <line x1="196" y1="218" x2="196" y2="356" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" />
+      <rect x="178" y="244" width="36" height="92" rx="5" fill="#10B981" stroke="#34D399" stroke-width="1.5" />
+
+      <!-- Vela Verde 2 (Rompimento Forte) -->
+      <line x1="264" y1="126" x2="264" y2="274" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" />
+      <rect x="246" y="148" width="36" height="106" rx="5" fill="#10B981" stroke="#6EE7B7" stroke-width="1.8" />
+    </g>
+
+    <!-- Linha Tracejada Amarela 2.5D Cravando o Nó Central -->
+    <path
+      d="M 82 376 L 196 252 L 316 252 L 414 102"
+      fill="none"
+      stroke="#FBBF24"
+      stroke-width="6"
+      stroke-dasharray="13 9"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      filter="url(#tactileShadow)"
+    />
+
+    <!-- Badge Tátil Verde-API (API LOCK) -->
+    <g transform="translate(270, 305)" filter="url(#tactileShadow)">
+      <rect x="0" y="0" width="152" height="38" rx="9" fill="#059669" stroke="#34D399" stroke-width="2.5" />
+      <text x="76" y="24" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-weight="800" font-size="16" letter-spacing="0.5">
+        API LOCK 2%
+      </text>
+    </g>
+
+    <!-- Nó de Ancoragem Luminoso (#F59E0B com borda preta grossa) -->
+    <circle cx="316" cy="252" r="24" fill="#F59E0B" fill-opacity="0.35" filter="url(#amberGlow)" />
+    <circle cx="316" cy="252" r="15" fill="#FBBF24" stroke="#0B0E14" stroke-width="5.5" filter="url(#tactileShadow)" />
+  </g>
+
+  <!-- Cursor Vetorial Clássico (Seta Preta com Borda Branca de Alto Contraste) Apontando no Centro -->
+  <g transform="translate(318, 236)" filter="url(#tactileShadow)">
+    <path
+      d="M 0 0 L 4 56 L 18 43 L 31 68 L 43 62 L 30 37 L 49 35 Z"
+      fill="#0B0E14"
+      stroke="#FFFFFF"
+      stroke-width="5"
+      stroke-linejoin="round"
+    />
+  </g>
+</svg>

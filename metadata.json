@@ -1,0 +1,6 @@
+{
+  "name": "Deriv Dark Studio — Agentes, Skills & LangGraph",
+  "description": "Arquitetura multi-agente com LangGraph, biblioteca de Skills de viralização validada e geração de canais dark e experts de IA focados no funil perpétuo da API Deriv.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
